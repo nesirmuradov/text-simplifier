@@ -6,7 +6,7 @@ A Raycast extension that simplifies highlighted text using Claude. Highlight any
 
 - macOS
 - [Raycast](https://raycast.com/) — `brew install --cask raycast` (or download from the website)
-- Node.js 18+ — `brew install node`
+- Node.js 22+ — `brew install node`
 - An [Anthropic API key](https://console.anthropic.com/) — each user needs their own
 
 ## Install
@@ -39,7 +39,7 @@ You can quit the dev process (`Ctrl+C`) when you're done — the extension stays
 1. Highlight text in any app (browser, Notes, Slack, Obsidian, etc.)
 2. Open Raycast (`⌘ Space`) and run **Simplify Text**
 3. The simplified version streams in
-4. Choose an action:
+4. When it's finished, choose an action:
    - **Enter** — Replace Highlighted Text (also copies to clipboard)
    - **⌘⇧C** — Copy to Clipboard
    - **⌘E** — Edit before using
@@ -55,9 +55,14 @@ npm run dev        # to reload the extension
 
 ## How it works
 
-- Sends the highlighted text to Claude (`claude-sonnet-4-6`) with a fixed system prompt
-- Streams the response back token-by-token (Server-Sent Events)
+- Sends the highlighted text to Claude (`claude-opus-5-6`) with a fixed system prompt, using the official Anthropic SDK
+- Streams the response back as it's written. The actions only appear once the result is complete, so a partial result can't replace your text
+- If a safety check wrongly declines the text, the API retries it on another Claude model
 - Uses Raycast's `Clipboard` API to replace the source-app selection on Enter
+
+## Privacy
+
+The text you highlight is sent to Anthropic. Claude Opus 5.6 requires 30-day data retention, so it won't work for organizations set up with zero data retention.
 
 ## Troubleshooting
 
@@ -65,4 +70,6 @@ npm run dev        # to reload the extension
 
 **"No text selected"** — The extension calls `getSelectedText()`. Some apps don't expose selections to macOS Accessibility (e.g., certain web apps in Chrome without a focused frame). Try in Notes or a regular text field first.
 
-**Streaming hangs** — Check your API key in Raycast → Extensions → Text Simplifier → Configure. Bad keys return a 401 with a clear error message; expired plans return 429.
+**"Your Anthropic API key was rejected"** — Check your API key in Raycast Settings → Extensions → Text Simplifier.
+
+**"The result was cut off"** — Your original text is unchanged. Try selecting less text.
